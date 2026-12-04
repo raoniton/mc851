@@ -46,9 +46,13 @@ if(ENABLE_SCRIPTING_PYTHON)
     PRIVATE "$<$<PLATFORM_ID:Windows,Darwin>:$<TARGET_PROPERTY:Python::Python,INTERFACE_INCLUDE_DIRECTORIES>>"
   )
 
-  target_link_libraries(obs-scripting PRIVATE $<$<PLATFORM_ID:Linux,FreeBSD,OpenBSD>:Python::Python>)
+  target_link_libraries(
+    obs-scripting PRIVATE $<$<PLATFORM_ID:Linux,FreeBSD,OpenBSD,Darwin>:Python::Python>
+  )
 
-  target_link_options(obs-scripting PRIVATE $<$<PLATFORM_ID:Darwin>:LINKER:-undefined,dynamic_lookup>)
+  # Do not use -undefined dynamic_lookup on Darwin. Current dyld resolves those
+  # symbols at dlopen, and PyType_IsSubtype is referenced directly. Linking
+  # libpython binds it; dynamic_lookup leaves it unresolved and OBS exits.
 else()
   target_disable_feature(obs-scripting "Python scripting support")
 endif()

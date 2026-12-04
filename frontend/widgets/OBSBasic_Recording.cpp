@@ -177,6 +177,8 @@ void OBSBasic::RecordingStart()
 
 	OnActivate();
 
+	UpdateTitleBar();
+
 	blog(LOG_INFO, RECORDING_START);
 }
 
@@ -184,6 +186,7 @@ void OBSBasic::RecordingStop(int code, QString last_error)
 {
 	ui->statusbar->RecordingStopped();
 	emit RecordingStopped();
+	UpdateTitleBar();
 
 	if (sysTrayRecord) {
 		sysTrayRecord->setText(QTStr("Basic.Main.StartRecording"));
@@ -315,6 +318,8 @@ void OBSBasic::PauseRecording()
 
 		OnEvent(OBS_FRONTEND_EVENT_RECORDING_PAUSED);
 
+		UpdateTitleBar();
+
 		if (os_atomic_load_bool(&replaybuf_active)) {
 			ShowReplayBufferPauseWarning();
 		}
@@ -349,6 +354,8 @@ void OBSBasic::UnpauseRecording()
 		}
 
 		OnEvent(OBS_FRONTEND_EVENT_RECORDING_UNPAUSED);
+
+		UpdateTitleBar();
 	}
 }
 

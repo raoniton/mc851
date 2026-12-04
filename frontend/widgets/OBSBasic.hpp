@@ -310,6 +310,7 @@ public:
 	bool ResetAudio();
 
 	void UpdateTitleBar();
+	void UpdateRecordingBorder();
 
 	static OBSBasic *Get();
 
@@ -328,6 +329,7 @@ protected:
 	virtual void closeEvent(QCloseEvent *event) override;
 	virtual bool nativeEvent(const QByteArray &eventType, void *message, qintptr *result) override;
 	virtual void changeEvent(QEvent *event) override;
+	virtual void resizeEvent(QResizeEvent *event) override;
 
 signals:
 	void mainWindowClosed();
@@ -997,6 +999,7 @@ public:
 	 */
 private:
 	QPointer<QTimer> diskFullTimer;
+	QPointer<QWidget> recordingBorder;
 	bool recordingStopping = false;
 	bool recordingStarted = false;
 	bool isRecordingPausable = false;

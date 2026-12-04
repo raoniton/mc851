@@ -20,6 +20,9 @@
 #include "OBSBasic.hpp"
 #include "ui-config.h"
 
+#include <QPainter>
+#include <QResizeEvent>
+
 #include "ColorSelect.hpp"
 #include "OBSBasicControls.hpp"
 #include "OBSBasicStats.hpp"
@@ -108,6 +111,37 @@ extern void CheckExistingCookieId();
 
 namespace {
 std::once_flag saveOnceFlag;
+
+constexpr int kRecordingBorderPx = 4;
+const QColor kRecordingBorderColor(232, 17, 35);
+
+class RecordingBorderOverlay : public QWidget {
+public:
+	explicit RecordingBorderOverlay(QWidget *parent) : QWidget(parent)
+	{
+		setAttribute(Qt::WA_TransparentForMouseEvents);
+		setAttribute(Qt::WA_NoSystemBackground);
+		setAttribute(Qt::WA_TranslucentBackground);
+		setAttribute(Qt::WA_AlwaysStackOnTop);
+		setFocusPolicy(Qt::NoFocus);
+		setAutoFillBackground(false);
+	}
+
+protected:
+	void paintEvent(QPaintEvent *) override
+	{
+		QPainter painter(this);
+		painter.setPen(Qt::NoPen);
+		painter.setBrush(kRecordingBorderColor);
+
+		const QRect area = rect();
+		const int thickness = kRecordingBorderPx;
+		painter.drawRect(0, 0, area.width(), thickness);
+		painter.drawRect(0, area.height() - thickness, area.width(), thickness);
+		painter.drawRect(0, thickness, thickness, area.height() - 2 * thickness);
+		painter.drawRect(area.width() - thickness, thickness, thickness, area.height() - 2 * thickness);
+	}
+};
 }
 
 extern void setupDockAction(QDockWidget *dock);
@@ -1655,6 +1689,11 @@ void OBSBasic::changeEvent(QEvent *event)
 				EnablePreviewDisplay(true);
 			}
 		}
+
+		if (recordingBorder && recordingBorder->isVisible()) {
+			recordingBorder->setGeometry(rect());
+			recordingBorder->raise();
+		}
 	}
 }
 
@@ -1982,6 +2021,12 @@ void OBSBasic::UpdateTitleBar()
 	const char *profile = config_get_string(App()->GetUserConfig(), "Basic", "Profile");
 	const char *sceneCollection = config_get_string(App()->GetUserConfig(), "Basic", "SceneCollection");
 
+	if (recordingPaused) {
+		name << Str("TitleBar.RecordingPaused") << " - ";
+	} else if (recordingStarted) {
+		name << Str("TitleBar.Recording") << " - ";
+	}
+
 	name << "OBS ";
 	if (previewProgramMode) {
 		name << "Studio ";
@@ -1999,6 +2044,32 @@ void OBSBasic::UpdateTitleBar()
 	name << " - " << Str("TitleBar.Scenes") << ": " << sceneCollection;
 
 	setWindowTitle(QT_UTF8(name.str().c_str()));
+	UpdateRecordingBorder();
+}
+
+void OBSBasic::UpdateRecordingBorder()
+{
+	if (!recordingBorder) {
+		recordingBorder = new RecordingBorderOverlay(this);
+	}
+
+	recordingBorder->setGeometry(rect());
+	recordingBorder->setVisible(recordingStarted);
+	if (recordingStarted) {
+		recordingBorder->raise();
+	}
+}
+
+void OBSBasic::resizeEvent(QResizeEvent *event)
+{
+	OBSMainWindow::resizeEvent(event);
+
+	if (recordingBorder) {
+		recordingBorder->setGeometry(rect());
+		if (recordingBorder->isVisible()) {
+			recordingBorder->raise();
+		}
+	}
 }
 
 OBSBasic *OBSBasic::Get()

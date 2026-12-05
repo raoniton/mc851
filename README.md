@@ -5,6 +5,16 @@ O objetivo era deixar a gravação óbvia na janela principal. Antes, isso apare
 ao observar outros softwares como Microsoft Teams, que ao compartilhar a sua tela, ele adiciona uma borda amarela, que é um feedback visual interessante,
 o qual o OBS não tinha.
 
+### Vídeo de Apresentação - Fase 1
+[![YouTube](https://img.shields.io/badge/YouTube-black?style=for-the-badge&logo=YouTube&logoColor=red)](https://youtu.be/8REf1VSmW-U)
+
+### Vídeo de Apresentação - Fase 2
+[![YouTube](https://img.shields.io/badge/YouTube-black?style=for-the-badge&logo=YouTube&logoColor=red)](https://youtu.be/te81NPHxX70)
+
+### Vídeo de Apresentação - Fase 3(FINAL)
+[![YouTube](https://img.shields.io/badge/YouTube-black?style=for-the-badge&logo=YouTube&logoColor=red)](https://youtu.be/ZVWZidnm9EE)
+
+
 ## O que foi modificado
 Em UpdateTitleBar():
 - Se recordingStarted está ligado, o título começa com “Gravando” (TitleBar.Recording).

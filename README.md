@@ -5,6 +5,31 @@ O objetivo era deixar a gravação óbvia na janela principal. Antes, isso apare
 ao observar outros softwares como Microsoft Teams, que ao compartilhar a sua tela, ele adiciona uma borda amarela, que é um feedback visual interessante,
 o qual o OBS não tinha.
 
+## O que foi modificado
+Em UpdateTitleBar():
+- Se recordingStarted está ligado, o título começa com “Gravando” (TitleBar.Recording).
+- Se recordingPaused está ligado, começa com “Pausado”.
+
+As duas strings foram adicionadas em en-US.ini e pt-BR.ini. UpdateTitleBar() passou a ser chamada em RecordingStart, na pausa, na retomada e em RecordingStop.
+
+A borda é um ```QWidget``` filho da janela, ```RecordingBorderOverlay```, criado em ```OBSBasic.cpp```. Ele só pinta uma faixa vermelha de ```4 px``` nas quatro bordas, deixa o mouse passar e fica por cima dos widgets Qt. 
+```UpdateRecordingBorder()``` mostra essa faixa enquanto ```recordingStarted``` é verdadeiro, inclusive na pausa. ```resizeEvent``` e a mudança de maximizar/restaurar reposicionam a faixa. Parar a gravação esconde a faixa e devolve o título antigo.
+<br><br>
+
+## Sugestão para quem for usar o OBS
+
+Compile e abra a partir da pasta do projeto, com o OBS fechado:
+
+```bash
+cmake --build "obs-studio/build_macos" --target obs-studio --config Debug
+open "obs-studio/build_macos/frontend/Debug/OBS.app"
+```
+
+Se abrir e fechar, os logs ajudam a encontrar o problema: `~/Library/Application Support/obs-studio/logs`.
+
+O código modificado do OBS Studio está na pasta [`obs-studio`](obs-studio/). O README original do OBS fica em [`obs-studio/README.rst`](obs-studio/README.rst).
+<br><br>
+
 ## Antes de iniciar uma Gravação
 
 O estado inicial do OBS Studio é o padrão, nenhuma adição foi feita nesse estado.
@@ -32,16 +57,3 @@ No estado de gravação encerrada, retornamos ao estado inicial.
 
 <img src="img/4-final-state.png" alt="exemplo funcionamento do programa no estado final" width="80%" />
 <br>
-
-## Sugestão para quem for usar o OBS
-
-Compile e abra a partir da pasta do projeto, com o OBS fechado:
-
-```bash
-cmake --build "obs-studio/build_macos" --target obs-studio --config Debug
-open "obs-studio/build_macos/frontend/Debug/OBS.app"
-```
-
-Se abrir e fechar, os logs ajudam a encontrar o problema: `~/Library/Application Support/obs-studio/logs`.
-
-O código modificado do OBS Studio está na pasta [`obs-studio`](obs-studio/). O README original do OBS fica em [`obs-studio/README.rst`](obs-studio/README.rst).
